@@ -9,9 +9,258 @@
   Add your open source license, GitHub uses the MIT license.
 -->
 
-# Code with GitHub Copilot
+# PyTorch Image Classification Neural Network
 
-_GitHub Copilot can help you code by offering autocomplete-style suggestions right in VS Code and Codespaces._
+A comprehensive, production-ready image classification system built with PyTorch, featuring configurable architectures, modern training techniques, and extensive functionality for both beginners and advanced users.
+
+## 🚀 Features
+
+### Core Functionality
+- **Flexible CNN Architecture**: Three configurable model types (simple, medium, complex)
+- **Complete Training Pipeline**: End-to-end training with validation and monitoring
+- **Advanced Data Processing**: Built-in transforms, augmentation, and data loading
+- **Model Management**: Save, load, and resume training with checkpoints
+- **Comprehensive Evaluation**: Per-class accuracy, confusion matrices, and metrics
+- **Visualization**: Training progress plots and prediction visualization
+
+### Technical Highlights
+- **Modern PyTorch Practices**: Uses nn.Module, DataLoader, and modern training loops
+- **Automatic Device Detection**: Seamless CPU/CUDA switching
+- **Regularization Techniques**: Dropout, batch normalization, and weight decay
+- **Learning Rate Scheduling**: Adaptive learning rate with StepLR
+- **Data Augmentation**: Random transforms for improved generalization
+- **Progress Tracking**: Real-time loss and accuracy monitoring
+
+## 📁 Project Structure
+
+```
+├── image_classifier.py     # Main implementation
+├── example_usage.py        # Comprehensive usage examples
+├── requirements.txt        # Python dependencies
+├── README.md              # This file
+└── venv/                  # Virtual environment (if present)
+```
+
+## 🔧 Installation
+
+1. **Clone or download the project files**
+
+2. **Create a virtual environment (recommended)**:
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
+
+3. **Install dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+## 🎯 Quick Start
+
+### Basic Usage
+
+```python
+from image_classifier import ImageClassifier, ImageClassifierTrainer
+
+# Create a simple model
+model = ImageClassifier(num_classes=5, model_type='medium')
+trainer = ImageClassifierTrainer(model)
+
+# Load your data (expects ImageFolder structure)
+trainer.load_data('path/to/your/dataset', batch_size=32, val_split=0.2)
+
+# Train the model
+trainer.train(num_epochs=25, save_best=True, save_path='best_model.pth')
+
+# Evaluate performance
+trainer.evaluate_model()
+
+# Make predictions
+pred_class, confidence, probabilities = trainer.predict('path/to/image.jpg')
+```
+
+### Dataset Structure
+
+Your dataset should follow the ImageFolder structure:
+```
+dataset/
+├── class_1/
+│   ├── image1.jpg
+│   ├── image2.jpg
+│   └── ...
+├── class_2/
+│   ├── image1.jpg
+│   ├── image2.jpg
+│   └── ...
+└── ...
+```
+
+## 🏗️ Architecture Options
+
+### Simple Model
+- **Parameters**: ~25M
+- **Layers**: 3 conv blocks + 2 FC layers
+- **Use Case**: Small datasets, quick prototyping
+
+### Medium Model
+- **Parameters**: ~50M
+- **Layers**: 4 conv blocks + 3 FC layers
+- **Use Case**: Most general-purpose tasks
+
+### Complex Model
+- **Parameters**: ~100M
+- **Layers**: 5 conv blocks + 4 FC layers
+- **Use Case**: Large datasets, complex classification tasks
+
+## 📊 Advanced Features
+
+### Custom Training Configuration
+
+```python
+# Custom optimizer settings
+trainer.setup_optimizer(
+    optimizer_type='adam',  # or 'sgd'
+    lr=0.001,
+    weight_decay=1e-4
+)
+
+# Custom training loop
+trainer.train(
+    num_epochs=50,
+    save_best=True,
+    save_path='custom_model.pth'
+)
+```
+
+### Model Evaluation
+
+```python
+# Comprehensive evaluation
+accuracy = trainer.evaluate_model()
+
+# Plot training history
+trainer.plot_training_history()
+
+# Make predictions with confidence
+pred_class, confidence, probs = trainer.predict('test_image.jpg')
+print(f"Predicted: Class {pred_class} (confidence: {confidence:.3f})")
+```
+
+### Model Persistence
+
+```python
+# Save model
+trainer.save_model('my_model.pth')
+
+# Load model
+trainer.load_model('my_model.pth')
+```
+
+## 🧪 Example Scripts
+
+### Run All Examples
+```bash
+python example_usage.py
+```
+
+### Individual Examples
+```python
+# Basic training example
+python -c "from example_usage import basic_example; basic_example()"
+
+# Model comparison
+python -c "from example_usage import model_comparison_example; model_comparison_example()"
+
+# Custom dataset example
+python -c "from example_usage import custom_dataset_example; custom_dataset_example()"
+```
+
+## 🔬 Technical Details
+
+### Model Architecture
+- **Convolutional Layers**: 3x3 kernels with padding
+- **Activation**: ReLU activation functions
+- **Normalization**: Batch normalization after each conv layer
+- **Pooling**: 2x2 max pooling for downsampling
+- **Regularization**: Dropout (0.5) in classifier layers
+
+### Training Pipeline
+- **Loss Function**: Cross-entropy loss
+- **Optimization**: Adam or SGD with momentum
+- **Learning Rate**: Scheduled decay with StepLR
+- **Validation**: Automatic train/validation split
+- **Monitoring**: Real-time loss and accuracy tracking
+
+### Data Processing
+- **Input Size**: 224x224 RGB images
+- **Normalization**: ImageNet statistics
+- **Augmentation**: 
+  - Random horizontal flip
+  - Random rotation (±15°)
+  - Color jitter (brightness, contrast, saturation, hue)
+
+## 📈 Performance Tips
+
+### For Better Results
+1. **Use appropriate model size**: Simple for small datasets, complex for large ones
+2. **Proper data augmentation**: Helps with generalization
+3. **Learning rate scheduling**: Reduces overfitting
+4. **Early stopping**: Monitor validation loss
+5. **Batch size**: Balance between memory and convergence
+
+### Troubleshooting
+- **Out of memory**: Reduce batch size or use simpler model
+- **Slow training**: Check device (CPU vs GPU), reduce model complexity
+- **Poor accuracy**: Increase training epochs, improve data quality
+- **Overfitting**: Use more regularization, reduce model complexity
+
+## 🎨 Customization
+
+### Custom Model Architecture
+```python
+class CustomImageClassifier(ImageClassifier):
+    def __init__(self, num_classes):
+        super().__init__(num_classes, model_type='medium')
+        # Add custom layers or modify existing ones
+```
+
+### Custom Data Transforms
+```python
+custom_transforms = transforms.Compose([
+    transforms.Resize((256, 256)),
+    transforms.CenterCrop(224),
+    transforms.ToTensor(),
+    transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+])
+```
+
+## 🔧 Requirements
+
+- Python 3.7+
+- PyTorch 2.0+
+- torchvision 0.15+
+- NumPy 1.21+
+- Matplotlib 3.5+
+- Pillow 9.0+
+
+## 📝 License
+
+This project is provided as-is for educational and research purposes.
+
+## 🤝 Contributing
+
+Feel free to submit issues, feature requests, or pull requests to improve the implementation.
+
+## 📚 Additional Resources
+
+- [PyTorch Documentation](https://pytorch.org/docs/)
+- [torchvision Documentation](https://pytorch.org/vision/)
+- [Image Classification Tutorial](https://pytorch.org/tutorials/beginner/blitz/cifar10_tutorial.html)
+
+---
+
+**Happy Training! 🎉**
 
 </header>
 
